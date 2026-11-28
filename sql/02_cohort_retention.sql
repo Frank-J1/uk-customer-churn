@@ -65,10 +65,21 @@ cohort_counts AS(
 		cohort_index
 	FROM cohort_periods
 	GROUP BY cohort_month , cohort_index
-	)
+),
 
+-- Gets the percentage of customers per cohort month
+retention_percentage AS(
+	SELECT
+		cohort_month,
+		cohort_index,
+		active_customer, 
+		ROUND(active_customer * 100.0 / FIRST_VALUE(active_customer) OVER (PARTITION BY cohort_month ORDER BY cohort_index), 2) as retention_percentage--Make sure the value is 100.0 for floating points
+	FROM cohort_counts
+	ORDER BY cohort_month , cohort_index
+
+)
 SELECT *
-FROM cohort_counts;
+FROM retention_percentage;
 		 
 
 	
